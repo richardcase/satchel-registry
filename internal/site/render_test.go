@@ -78,6 +78,12 @@ func TestRenderWritesContractCompliantV1APIAndStaticSite(t *testing.T) {
 	if !strings.Contains(string(html), "Third-party skills disclaimer") {
 		t.Errorf("index.html missing disclaimer")
 	}
+	if !strings.Contains(string(html), "brew install richardcase/tap/satchel") {
+		t.Errorf("index.html missing satchel quick-install command")
+	}
+	if !strings.Contains(string(html), "https://github.com/richardcase/satchel") {
+		t.Errorf("index.html missing satchel repository link")
+	}
 }
 
 func TestRenderRejectsContractViolation(t *testing.T) {

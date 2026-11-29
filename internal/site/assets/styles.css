@@ -125,8 +125,85 @@ code, pre, .mono {
 .btn-ghost { background: transparent; }
 .btn-sm { padding: 4px 10px; font-size: 0.8rem; }
 
+.install-hero {
+  margin: 20px 0 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.25fr);
+  gap: 16px 24px;
+  align-items: center;
+}
+
+.install-hero-copy h2 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.install-hero-copy p {
+  margin: 0;
+  font-size: 0.86rem;
+}
+
+.install-hero-copy a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.install-hero-copy a:hover {
+  text-decoration: underline;
+}
+
+.install-hero-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.install-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.install-tab {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.install-tab:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.install-tab.active {
+  background: var(--surface-2);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.install-note {
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 760px) {
+  .install-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
 .disclaimer-banner {
-  margin: 20px 0 18px;
+  margin: 0 0 18px;
   padding: 12px 16px;
   border-radius: var(--radius);
   background: var(--warn-bg);

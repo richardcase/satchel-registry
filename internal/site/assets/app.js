@@ -5,6 +5,34 @@
   const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
   const PAGE_SIZE = 60;
 
+  const INSTALL_METHODS = {
+    brew: {
+      cmd: "brew install richardcase/tap/satchel",
+      note: "macOS cask via richardcase/tap",
+      isLink: false,
+    },
+    nix: {
+      cmd: "nix profile install github:richardcase/satchel",
+      note: "Linux & Apple Silicon flake (or run directly with nix run)",
+      isLink: false,
+    },
+    go: {
+      cmd: "go install github.com/richardcase/satchel/cmd/satchel@latest",
+      note: "Requires Go 1.25+",
+      isLink: false,
+    },
+    arch: {
+      cmd: "sudo pacman -Sy satchel",
+      note: "Signed pacman repo — add [richardcase] from the install guide first",
+      isLink: false,
+    },
+    releases: {
+      cmd: "https://github.com/richardcase/satchel/releases/latest",
+      note: "Pre-built binaries, .deb, .rpm and .pkg.tar.zst packages",
+      isLink: true,
+    },
+  };
+
   const state = {
     skills: [],
     generatedAt: "",
@@ -53,6 +81,12 @@
     tomlPreview: document.getElementById("toml-preview"),
     copyTomlBtn: document.getElementById("copy-toml-btn"),
     submitPrBtn: document.getElementById("submit-pr-btn"),
+
+    installTabs: document.querySelectorAll(".install-tab"),
+    installCmd: document.getElementById("satchel-install-cmd"),
+    installCopyBtn: document.getElementById("satchel-install-copy"),
+    installLink: document.getElementById("satchel-install-link"),
+    installNote: document.getElementById("satchel-install-note"),
   };
 
   function formatStars(n) {
@@ -329,6 +363,23 @@
     els.submitRepoInput.addEventListener("input", updateTomlPreview);
     els.checkRepoBtn.addEventListener("click", checkRepository);
     els.copyTomlBtn.addEventListener("click", () => copyText(els.tomlPreview.textContent, els.copyTomlBtn));
+
+    els.installCopyBtn.addEventListener("click", () => copyText(els.installCmd.textContent, els.installCopyBtn));
+    for (const tab of els.installTabs) {
+      tab.addEventListener("click", () => {
+        const method = INSTALL_METHODS[tab.dataset.method];
+        if (!method) return;
+        for (const t of els.installTabs) {
+          const active = t === tab;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", active ? "true" : "false");
+        }
+        els.installCmd.textContent = method.cmd;
+        els.installNote.textContent = method.note;
+        els.installCopyBtn.classList.toggle("hidden", method.isLink);
+        els.installLink.classList.toggle("hidden", !method.isLink);
+      });
+    }
 
     els.submitForm.addEventListener("submit", (e) => {
       e.preventDefault();

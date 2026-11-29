@@ -27,6 +27,31 @@
   </header>
 
   <main class="container">
+    <section class="install-hero" aria-label="Install satchel">
+      <div class="install-hero-copy">
+        <h2>Install skills with <a href="https://github.com/richardcase/satchel" target="_blank" rel="noopener">satchel</a></h2>
+        <p class="muted">
+          Homebrew for agent skills: one store, symlinked into Claude Code, Codex, Gemini, Cursor, and more.
+          <a href="https://github.com/richardcase/satchel#install" target="_blank" rel="noopener">Full install guide ↗</a>
+        </p>
+      </div>
+      <div class="install-hero-box">
+        <div class="install-tabs" role="tablist" aria-label="Install methods">
+          <button class="install-tab active" type="button" role="tab" aria-selected="true" data-method="brew">Homebrew</button>
+          <button class="install-tab" type="button" role="tab" aria-selected="false" data-method="nix">Nix</button>
+          <button class="install-tab" type="button" role="tab" aria-selected="false" data-method="go">Go</button>
+          <button class="install-tab" type="button" role="tab" aria-selected="false" data-method="arch">Arch</button>
+          <button class="install-tab" type="button" role="tab" aria-selected="false" data-method="releases">Releases</button>
+        </div>
+        <div class="install-box">
+          <code id="satchel-install-cmd">brew install richardcase/tap/satchel</code>
+          <button id="satchel-install-copy" class="btn btn-primary btn-sm" type="button">Copy</button>
+          <a id="satchel-install-link" class="btn btn-primary btn-sm hidden" href="https://github.com/richardcase/satchel/releases/latest" target="_blank" rel="noopener">Download ↗</a>
+        </div>
+        <p id="satchel-install-note" class="install-note muted">macOS cask via richardcase/tap</p>
+      </div>
+    </section>
+
     <section class="disclaimer-banner" role="note" aria-label="Third-party skills disclaimer">
       <strong>Third-party skills disclaimer:</strong>
       Skills listed here are authored and hosted by third parties. <code>satchel</code> does not audit or endorse them and is not responsible for any damage, data loss, or unintended behaviour they may cause. Always inspect a skill's <code>SKILL.md</code> and scripts before installing or using it.
