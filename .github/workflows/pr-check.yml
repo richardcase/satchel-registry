@@ -1,0 +1,48 @@
+name: Validate sources.toml PR
+
+on:
+  pull_request:
+    paths:
+      - sources.toml
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: jdx/mise-action@v2
+      - name: Check added repositories
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          added=$(git diff "origin/${{ github.base_ref }}...HEAD" -- sources.toml \
+            | grep -E '^\+name\s*=\s*"' \
+            | sed -E 's/^\+name\s*=\s*"([^"]+)".*/\1/' \
+            | sort -u || true)
+
+          if [ -z "$added" ]; then
+            echo "No new repositories added to sources.toml."
+            exit 0
+          fi
+
+          status=0
+          : > report.md
+          for repo in $added; do
+            echo "Checking $repo..."
+            if ! go run ./cmd/indexer -check-repo "$repo" >> report.md; then
+              status=1
+            fi
+            echo "" >> report.md
+          done
+
+          if [ -s report.md ] && [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
+            gh pr comment "${{ github.event.pull_request.number }}" --body-file report.md || true
+          fi
+          cat report.md
+          exit "$status"

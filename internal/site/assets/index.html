@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>satchel registry — Agent Skills Directory</title>
+  <meta name="description" content="Discover, filter, and submit third-party agent skills installable with satchel.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <div>
+          <h1>satchel registry</h1>
+          <p class="subtitle">Agent skills indexed from GitHub · Install once, symlink everywhere</p>
+        </div>
+      </div>
+      <nav class="header-actions" aria-label="Primary">
+        <a class="btn btn-ghost" href="./v1/index.json">API JSON</a>
+        <a class="btn btn-ghost" href="https://github.com/richardcase/satchel/blob/main/docs/registry-api.md" target="_blank" rel="noopener">API Spec</a>
+        <a class="btn btn-ghost" href="https://github.com/richardcase/satchel" target="_blank" rel="noopener">satchel CLI</a>
+        <button id="open-submit-btn" class="btn btn-primary" type="button">+ Submit a Skill</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="disclaimer-banner" role="note" aria-label="Third-party skills disclaimer">
+      <strong>Third-party skills disclaimer:</strong>
+      Skills listed here are authored and hosted by third parties. <code>satchel</code> does not audit or endorse them and is not responsible for any damage, data loss, or unintended behaviour they may cause. Always inspect a skill's <code>SKILL.md</code> and scripts before installing or using it.
+    </section>
+
+    <section class="controls" aria-label="Search and filter skills">
+      <div class="search-wrap">
+        <input id="search-input" type="search" placeholder="Search skills by name, description, repo, or tag..." autocomplete="off" aria-label="Search skills">
+      </div>
+      <div class="filter-row">
+        <label class="control-field">
+          <span>Agent</span>
+          <select id="agent-filter">
+            <option value="">All agents</option>
+            <option value="claude">claude</option>
+            <option value="codex">codex</option>
+            <option value="gemini">gemini</option>
+            <option value="cursor">cursor</option>
+            <option value="windsurf">windsurf</option>
+            <option value="cline">cline</option>
+            <option value="continue">continue</option>
+            <option value="zed">zed</option>
+            <option value="amp">amp</option>
+            <option value="opencode">opencode</option>
+            <option value="copilot">copilot</option>
+            <option value="antigravity">antigravity</option>
+            <option value="kiro">kiro</option>
+          </select>
+        </label>
+
+        <label class="control-field">
+          <span>Sort</span>
+          <select id="sort-select">
+            <option value="recommended">Recommended (curated + stars)</option>
+            <option value="stars">Most stars</option>
+            <option value="updated">Recently updated</option>
+            <option value="name">Name (A–Z)</option>
+          </select>
+        </label>
+
+        <label class="checkbox-field">
+          <input id="curated-only" type="checkbox">
+          <span>Curated only</span>
+        </label>
+
+        <div id="active-tag-wrap" class="active-tag-wrap hidden">
+          <span class="tag-pill active-tag">
+            <span id="active-tag-label"></span>
+            <button id="clear-tag-btn" type="button" aria-label="Clear tag filter">×</button>
+          </span>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <span id="results-summary">Loading registry…</span>
+        <span id="generated-at" class="muted"></span>
+      </div>
+    </section>
+
+    <section id="skills-grid" class="skills-grid" aria-live="polite"></section>
+    <div id="load-more-wrap" class="load-more-wrap hidden">
+      <button id="load-more-btn" class="btn btn-ghost" type="button">Show more skills</button>
+    </div>
+    <p id="empty-state" class="empty-state hidden">No skills match your filters.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        Powered by <a href="https://github.com/richardcase/satchel-registry" target="_blank" rel="noopener">richardcase/satchel-registry</a> ·
+        Use in CLI: <code>satchel search &lt;query&gt;</code> ·
+        Want to host your own catalogue? See the <a href="https://github.com/richardcase/satchel/blob/main/docs/registry-api.md" target="_blank" rel="noopener">Registry API v1 spec</a>.
+      </p>
+      <p class="muted">
+        satchel is in no way responsible for third-party skills or any damage they may cause; users must evaluate every skill before use.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Skill Detail Modal -->
+  <dialog id="detail-modal" class="modal" aria-labelledby="detail-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="detail-title"></h2>
+        <p id="detail-source" class="muted mono"></p>
+      </div>
+      <button id="close-detail-btn" class="icon-btn" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <p id="detail-description"></p>
+      <div id="detail-meta" class="meta-chips"></div>
+      <div id="detail-tags" class="tag-list"></div>
+      <div class="install-box">
+        <code id="detail-install-cmd"></code>
+        <button id="detail-copy-btn" class="btn btn-primary btn-sm" type="button">Copy</button>
+      </div>
+      <p class="modal-disclaimer">
+        Third-party skill: inspect the upstream repository before installing. <code>satchel</code> is not responsible for its behaviour or any damage it may cause.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <a id="detail-repo-link" class="btn btn-ghost" href="#" target="_blank" rel="noopener">View on GitHub ↗</a>
+    </div>
+  </dialog>
+
+  <!-- Submit a Skill Modal -->
+  <dialog id="submit-modal" class="modal" aria-labelledby="submit-title">
+    <div class="modal-header">
+      <div>
+        <h2 id="submit-title">Submit a Skill Repository</h2>
+        <p class="muted">Add a public GitHub repository containing one or more valid <code>SKILL.md</code> files.</p>
+      </div>
+      <button id="close-submit-btn" class="icon-btn" type="button" aria-label="Close">×</button>
+    </div>
+    <form id="submit-form" class="modal-body" novalidate>
+      <label class="form-field">
+        <span>GitHub repository (<code>owner/repo</code>)</span>
+        <div class="inline-input">
+          <input id="submit-repo-input" type="text" placeholder="owner/repo" required pattern="^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$">
+          <button id="check-repo-btn" class="btn btn-ghost" type="button">Check repo</button>
+        </div>
+      </label>
+
+      <div id="repo-check-result" class="check-result hidden" role="status"></div>
+
+      <label class="form-field">
+        <span>Notes (optional)</span>
+        <textarea id="submit-notes-input" rows="3" placeholder="Brief summary of the skill(s) in this repository..."></textarea>
+      </label>
+
+      <div class="toml-preview-wrap">
+        <div class="toml-preview-header">
+          <span class="muted"><code>sources.toml</code> snippet</span>
+          <button id="copy-toml-btn" class="btn btn-ghost btn-sm" type="button">Copy snippet</button>
+        </div>
+        <pre id="toml-preview" class="code-block">[[repo]]
+name = "owner/repo"</pre>
+      </div>
+
+      <div class="submit-actions">
+        <button id="submit-issue-btn" class="btn btn-primary" type="submit">Submit via GitHub Issue ↗</button>
+        <button id="submit-pr-btn" class="btn btn-ghost" type="button">Open PR in sources.toml ↗</button>
+      </div>
+      <p class="muted small">
+        GitHub Issues trigger an automated <code>SKILL.md</code> validation check. Once added to <code>sources.toml</code>, the daily publisher indexes all valid skills in the repository automatically.
+      </p>
+    </form>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+name: Submit a skill repository
+description: Propose a public GitHub repository containing valid SKILL.md files for inclusion in sources.toml.
+title: "Submit repository: owner/repo"
+labels: ["submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Submit a public GitHub repository containing one or more valid `SKILL.md` files.
+        An automated workflow will scan the repository and comment with the discovered skills and lint results.
+  - type: input
+    id: repo
+    attributes:
+      label: GitHub Repository
+      description: Repository in `owner/repo` format (for example `anthropics/skills`).
+      placeholder: owner/repo
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Optional summary of what the skill(s) in this repository do.
+    validations:
+      required: false

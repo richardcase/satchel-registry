@@ -1,0 +1,72 @@
+# Curated skill repositories indexed with curated = true.
+# Submit a pull request adding your repository below, or use the "Submit a Skill"
+# button on https://richardcase.github.io/satchel-registry/.
+#
+# Every repository must be public on GitHub and contain at least one valid
+# SKILL.md with non-empty `name` and `description` frontmatter fields.
+
+[[repo]]
+name = "ClickHouse/agent-skills"
+
+[[repo]]
+name = "MiniMax-AI/skills"
+
+[[repo]]
+name = "WordPress/agent-skills"
+
+[[repo]]
+name = "anthropics/skills"
+
+[[repo]]
+name = "better-auth/skills"
+
+[[repo]]
+name = "binance/binance-skills-hub"
+
+[[repo]]
+name = "callstackincubator/agent-skills"
+
+[[repo]]
+name = "cloudflare/skills"
+
+[[repo]]
+name = "composiohq/composio"
+
+[[repo]]
+name = "duckdb/duckdb-skills"
+
+[[repo]]
+name = "expo/skills"
+
+[[repo]]
+name = "figma/mcp-server-guide"
+
+[[repo]]
+name = "firecrawl/cli"
+
+[[repo]]
+name = "firecrawl/skills"
+
+[[repo]]
+name = "garrytan/gstack"
+
+[[repo]]
+name = "getsentry/skills"
+
+[[repo]]
+name = "google-gemini/gemini-skills"
+
+[[repo]]
+name = "google-labs-code/stitch-skills"
+
+[[repo]]
+name = "google/skills"
+
+[[repo]]
+name = "googleworkspace/cli"
+
+[[repo]]
+name = "greensock/gsap-skills"
+
+[[repo]]
+name = "hashicorp/agent-skills"

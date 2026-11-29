@@ -1,0 +1,7 @@
+# Repositories excluded from automated GitHub discovery (spam, malicious,
+# mirror-only, or non-skill repositories that happen to contain a SKILL.md).
+#
+# Example:
+# [[repo]]
+# name = "owner/example-spam"
+# reason = "placeholder or spam repository"

@@ -1,0 +1,48 @@
+name: Validate submitted repository
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  validate:
+    if: contains(github.event.issue.labels.*.name, 'submission')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - name: Extract and validate repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          repo=$(printf '%s\n' "$ISSUE_BODY" | awk '
+            /^### GitHub Repository/ { found=1; next }
+            found && /^### / { exit }
+            found && NF { gsub(/^[[:space:]]+|[[:space:]]+$/, ""); print; exit }
+          ')
+
+          if ! printf '%s' "$repo" | grep -Eq '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'; then
+            gh issue comment "$ISSUE_NUMBER" --body "Could not parse a valid \`owner/repo\` from this issue. Please specify a repository like \`owner/repo\`."
+            exit 0
+          fi
+
+          if go run ./cmd/indexer -check-repo "$repo" > report.md 2>&1; then
+            {
+              cat report.md
+              echo ""
+              echo "To approve this submission, add the following to \`sources.toml\`:"
+              echo '```toml'
+              echo '[[repo]]'
+              echo "name = \"$repo\""
+              echo '```'
+            } > comment.md
+          else
+            cat report.md > comment.md
+          fi
+          gh issue comment "$ISSUE_NUMBER" --body-file comment.md
