@@ -15,6 +15,9 @@ name = "MiniMax-AI/skills"
 name = "WordPress/agent-skills"
 
 [[repo]]
+name = "akii-technologies-ltd/akii-seo-ai-search-optimizer"
+
+[[repo]]
 name = "anthropics/skills"
 
 [[repo]]
