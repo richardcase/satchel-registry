@@ -9,6 +9,9 @@
 name = "ClickHouse/agent-skills"
 
 [[repo]]
+name = "Mary4Beauty/mary4beauty-skills"
+
+[[repo]]
 name = "MiniMax-AI/skills"
 
 [[repo]]
